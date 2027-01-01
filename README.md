@@ -18,9 +18,13 @@ Matrix order is unbounded in the decision problems. The approximation result con
 
 Run `python3 -B check/checks.py` with Python 3.10 or later to reproduce the [recorded results](check/output.txt). The [checks](check/checks.py) include every two-distance assignment on three through five points over two small fields, the transpose bound for all triples of 2-by-2 matrices over those fields, all 165,600 distances for a positive example and all 2,381,653 distances in the 2,183-vertex graph. Add `--edges` to print the latter graph as 5,891 zero-based undirected edges.
 
-The [Lean proof](lean/README.md) checks the joined permutation in Section 8 for every positive integer parameter. The main theorems have written proofs only.
+The [Lean proof](lean/README.md) checks the joined permutation in Section 8 for every positive integer parameter. The decision results and the larger example still rely on written arguments.
 
 Rebuild from the repository root with `cd paper && tectonic main.tex`.
+
+## Additional Lean checks
+
+Lean proves the 1/65 obstruction from the 22-vertex graph and gives a recursive construction for every two-distance pattern over every field at order $2^n$. It also checks the exact relator ranks 3 and 7, the finite-group obstruction, the triangle estimates and the quantitative inverse for subset ranks. The sharper order in Section 2, the 2,183-vertex graph theorem and the decision reductions remain written proofs. [Statements and replay](lean/supplement/README.md) · [Axiom report](lean/supplement/audit.txt)
 
 ## Provenance
 
