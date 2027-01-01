@@ -24,7 +24,13 @@ Rebuild from the repository root with `cd paper && tectonic main.tex`.
 
 ## Additional Lean checks
 
-Lean proves the 1/65 obstruction from the 22-vertex graph and gives a recursive construction for every two-distance pattern over every field at order $2^n$. It also checks the exact relator ranks 3 and 7, the finite-group obstruction, the triangle estimates and the quantitative inverse for subset ranks. The sharper order in Section 2, the 2,183-vertex graph theorem and the decision reductions remain written proofs. [Statements and replay](lean/supplement/README.md) · [Axiom report](lean/supplement/audit.txt)
+Lean proves the 1/65 obstruction from the 22-vertex graph and gives a recursive construction for every two-distance pattern over every field at order $2^n$. It also checks the exact relator ranks 3 and 7, the finite-group obstruction, the triangle estimates and the quantitative inverse for subset ranks. The extension below proves the sharper order in Section 2. [Statements and replay](lean/supplement/README.md) · [Axiom report](lean/supplement/audit.txt)
+
+## Further Lean results
+
+Lean proves Theorem 1(i) for all three matrix classes, the order $2^{n-2}$ construction of Proposition 3, the bounded-ratio metric result and Theorem 11 on exposed faces and the penalty bound. The 2,183-vertex theorem, decision reductions and nonclosedness result remain outside Lean.
+
+[Proof guide and replay](lean/extension/README.md) · [Axiom report](lean/extension/audit.txt)
 
 ## Provenance
 

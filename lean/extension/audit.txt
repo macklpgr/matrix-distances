@@ -1,0 +1,57 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Checking supplement/Subspaces.lean
+Checking extension/ParityBlocks.lean
+Checking extension/SharpDistances.lean
+'ParityBlocks.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/DiameterTwo.lean
+'ParityBlocks.matrices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlocks.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/DistanceGrid.lean
+'ParityBlocks.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking supplement/Geodesic.lean
+'RankDistance.join_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.join_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/CommonForm.lean
+'RankDistance.common_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/ProjectionRanks.lean
+'RankDistance.projections' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/ScalarDescent.lean
+'RankDistance.subspace_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/BalancedModels.lean
+'RankDistance.balance_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.balance_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.balance_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.infinite_projections' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/BoundedMetrics.lean
+'ParityBlocks.bounded_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParityBlocks.bounded_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking supplement/Penalty.lean
+'RankDistance.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.distance_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.tight_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking supplement/Transfer.lean
+'RankDistance.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/ConeCoordinates.lean
+Checking extension/ConeInverse.lean
+'RankFace.approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankFace.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/ExposedFace.lean
+'RankFace.exposed_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankFace.penalty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/FaceSize.lean
+'RankFace.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankFace.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/GraphIdempotents.lean
+'RankDistance.graph_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.half_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankDistance.idempotent_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/MetricLimit.lean
+'ParityBlocks.limiting' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RealProjections.lean
+'RankDistance.real_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RealGraph.lean
+'RankDistance.real_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RestrictedCones.lean
+'RankFace.half_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankFace.real_cones' depends on axioms: [propext, Classical.choice, Quot.sound]
