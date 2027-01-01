@@ -1,0 +1,23 @@
+# Graph distances and matrix rank
+
+Mack Grenfell · 31 December 2026 · Preprint
+
+[Read the paper](paper/main.pdf) · [TeX source](paper/main.tex) · [Version 1.0.0](https://github.com/macklpgr/matrix-distances/releases/tag/v1.0.0)
+
+Every finite connected graph of diameter at most two admits a placement of its vertices in a matrix space over any fixed field for which the rank of each difference is proportional to distance. On bipartite graphs of diameter three, exact realizability is undecidable and the graphs admitting arbitrarily accurate approximation are not computably enumerable. The same threshold holds for real orthogonal projections of rank half their order. A graph on 22 vertices forces relative error at least 1/127. For a graph on 2,183 vertices the infimum relative error at matrix order N is of order 1/N. Recovering sums of subspaces from shortest paths also identifies the closed linear rank cone with an exposed face of a cone of rank distances.
+
+## Scope and verification
+
+Matrix order is unbounded in the decision problems. The approximation result concerns infimum error zero. We make no claim about decidability at a fixed positive tolerance or the optimality of either example.
+
+Run `python3 -B check/checks.py` with Python 3.10 or later to reproduce the [recorded results](check/output.txt). The [checks](check/checks.py) include every two-distance assignment on three through five points over two small fields, all 165,600 distances for a positive example and all 2,381,653 distances in the 2,183-vertex graph. Add `--edges` to print the latter graph as 5,891 zero-based undirected edges.
+
+The [Lean proof](lean/README.md) checks the joined permutation in Section 8 for every positive integer parameter. The main theorems have written proofs only.
+
+Rebuild from the repository root with `cd paper && tectonic main.tex`.
+
+## Provenance
+
+OpenAI Codex developed the arguments and wrote the paper under Mack Grenfell’s direction. The manuscript has received AI checks. No human mathematical verification or peer review is claimed. Corrections and references to prior work are welcome in [Issues](https://github.com/macklpgr/matrix-distances/issues).
+
+The [paper](paper/LICENSE) is licensed under CC BY 4.0. The [code](LICENSE) is available under MIT.

@@ -1,0 +1,5 @@
+'Shift.inverseLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shift.inverseRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shift.conjugacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shift.neverCommute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shift.relator' depends on axioms: [propext, Classical.choice, Quot.sound]

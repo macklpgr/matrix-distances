@@ -1,0 +1,970 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=25mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,titlesec,tikz}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Graph distances and matrix rank},pdfauthor={Mack Grenfell},
+ pdfsubject={Developed and written by OpenAI Codex under Mack Grenfell's direction. No human mathematical review or peer review.},
+ pdfkeywords={graph metrics, rank distance, multilinear matroids, undecidability},
+ linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Graph distances and matrix rank}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\titleformat{\section}{\large\bfseries\color{coal}}{\thesection}{.75em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt minus 2pt}{6pt}
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\GL}{GL}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\emp}{\varnothing}
+\newcommand{\topic}[1]{\par\medskip\noindent{\color{coal}\bfseries #1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries Graph distances and matrix rank\par}
+\vspace{8pt}
+{\color{slate}Mack Grenfell\hfill 31 December 2026\par}
+\vspace{11pt}
+\small\textbf{Abstract.}
+Every graph of diameter two admits a placement of its vertices in a matrix
+space for which the rank of each difference is proportional to distance.
+At diameter three, even for bipartite graphs, both existence and arbitrarily
+accurate approximation are undecidable. The same threshold holds for
+real orthogonal projections of rank half their order. We give a graph
+on 2,183 vertices for which the infimum relative error for $N\times N$ matrices is
+$\Theta(1/N)$.
+The proof recovers sums of subspaces from shortest paths. The same
+estimate realizes the closed cone of linear ranks as an exposed face
+of a cone of rank distances.\par
+\endgroup
+
+\section{The diameter threshold}
+
+Let $G$ be a finite connected simple graph with shortest-path distance $d$.
+Fix a field $\F$.
+For matrices $A_v\in\F^{N\times N}$ and a real scale $c>0$, define the
+relative error to be
+\begin{equation}\label{error}
+ \max_{u\ne v}\left|\frac{\rk(A_u-A_v)}{c\,d(u,v)}-1\right|.
+\end{equation}
+Take the error to be zero on a single vertex. An \emph{exact} realization
+has error zero. A \emph{limiting} realization
+is a sequence with errors tending to zero, allowing $N$ and $c$ to vary.
+
+\begin{theorem}\label{main}
+Over every fixed field the following statements hold.
+\begin{enumerate}
+\item Every graph of diameter at most two has an exact realization.
+\item On bipartite graphs of diameter three, exact realizability is
+undecidable. The graphs admitting a limiting realization are not even
+computably enumerable.
+\end{enumerate}
+Both statements hold also for idempotents of rank $N/2$, and over the
+reals for orthogonal projections of rank $N/2$ or symmetric orthogonal
+matrices of trace zero. For positive diameter $D$, one may in addition
+prescribe $c=N/D$.
+\end{theorem}
+
+Section~\ref{maps} gives a graph on $22$ vertices forcing relative
+error at least $1/127$. The graph in Section~\ref{gap} admits a
+limiting realization but no exact one.
+Both examples use the same four levels. A vertex at
+distance one from a chosen origin represents a subspace. A vertex at
+distance two can force three such subspaces to have the same pairwise
+sum. The last unit of distance lets us require a fourth subspace to be
+independent of this sum.
+
+\topic{Background}
+Dowling's geometries \cite{dowling} encode multiplication by incidences.
+K\"uhne and Yashfe proved undecidability for multilinear matroids
+\cite{ky} and for almost multilinear matroids \cite{kya}. We follow
+their strategy of using finite quotients for exact representations and
+approximate permutations for limits. Ganz \cite[Theorems 1.2 and 14.3]{ganz}
+gives rank-three matroids separating exact and approximate representation
+and proves hardness results even under a promise of approximation.
+Our decision problems take the shortest-path metric of a graph as input.
+We give a direct reduction using a sparse incidence graph, one strip per
+relation and one triangle whose product must have no nonzero fixed vector
+in an exact model.
+
+\section{Two distances}
+
+For subspaces of a finite-dimensional space put
+\[
+ \rho(U,W)=\dim U+\dim W-2\dim(U\cap W)
+          =2\dim(U+W)-\dim U-\dim W .
+\]
+This is a metric. Indeed the loss $\dim U-\dim(U\cap W)$ is at most
+the sum of the corresponding losses from $U$ to $V$ and $V$ to $W$,
+by intersecting first with $V$ and then with $W$. Sum with the bound in the opposite direction. Adding the same space $Z$ to both arguments contracts
+$\rho$, since the image of $U+Z$ modulo $W+Z$ is a quotient of the
+image of $U$ modulo $W$.
+
+\begin{lemma}\label{proj}
+A finite family of subspaces in dimension $m$ gives idempotents in
+dimension $m$ whose rank distances are $\rho$, allowing a finite
+extension of the field. Over $\R$ ordinary orthogonal projections work.
+Conversely, graphs of matrices of order $N$ give $N$-spaces in dimension
+$2N$ with distances twice the rank distances.
+\end{lemma}
+\begin{proof}
+Choose a nondegenerate bilinear form whose restriction to every member
+of the family is nondegenerate. For a matrix $B$ with basis columns for each member,
+$\det(B^{\mathsf T}HB)$ is a nonzero polynomial in the entries of the
+form $H$, since that basis extends to a basis of the ambient space.
+Include the ambient space in the list. The product is nonzero somewhere
+over an infinite field or a sufficiently large finite extension, by
+the univariate root bound applied successively. A finite field $k$ can always be enlarged by adjoining
+a root of $1+\prod_{a\in k}(X-a)$ and iterating. Over $\R$ take $H=I$.
+
+Project onto $U$ along its right annihilator $U^\perp$. The kernel of
+$P_U-P_W$ is
+\[
+ (U\cap W)\oplus (U+W)^\perp .
+\]
+Indeed the common projected value is in the intersection and the
+remainder is killed by both projections. Counting dimensions gives
+the assertion. Two graphs intersect in a copy of the kernel of the
+matrix difference, which proves the converse.
+\end{proof}
+
+Restriction of scalars multiplies all ranks and orders by the extension
+degree. Idempotents of varying rank can be replaced by
+$P\oplus(I-P)$, doubling order and distances. Over $\R$ the replacement
+$P\mapsto 2P-I$ on half-rank orthogonal projections gives the reflections
+of Theorem~\ref{main}. Thus each conversion preserves the ratio of scale
+to order. In particular graph subspaces convert arbitrary matrices to
+half-rank projections.
+
+\begin{proposition}\label{easy}
+Any assignment of $1$ and $2$ to the unordered pairs of $n\ge3$ points
+has an exact realization of order $2^{n-2}$ at scale $2^{n-3}$ over
+every field.
+\end{proposition}
+\begin{proof}
+Label one point $0$. In dimension $m=n-1$ take $v_0=0$ and
+$v_i=e_i$ for $1\le i\le m$. Let $b_{ij}$ be $1$ for a long pair and
+$0$ for a short pair. Take $\ell_0=0$ and linear forms satisfying
+\[
+ \ell_i(e_i)=b_{0i}\quad(i>0),\qquad
+ \ell_i(e_j)=b_{0i}+b_{0j}-b_{ij},\quad \ell_j(e_i)=0\quad(0<i<j).
+\]
+On the exterior algebra let $D_i$ be left multiplication by $v_i$
+plus contraction by $\ell_i$. Use as the matrix at $i$ its restriction
+from even to odd degree, with fixed bases. For a difference put
+$v=v_i-v_j$, $\ell=\ell_i-\ell_j$ and $D=D_i-D_j$. The identity
+$\iota_\ell(v\wedge x)=\ell(v)x-v\wedge\iota_\ell x$ and the two
+square-zero identities give $D^2=b_{ij}I$ in every characteristic.
+
+Thus a long difference is invertible between the parity spaces.
+For a short difference split the underlying space as $\F v\oplus W$.
+Since $\ell(v)=0$, the image of the even part of $\bigwedge W$ under
+$D$ has dimension $2^{m-2}$, by its component containing $v$.
+It is the entire image from even degree, since for odd $y\in\bigwedge W$
+\[
+ D(v\wedge y)=-v\wedge\iota_\ell y=-D(\iota_\ell y).
+\]
+This gives the claimed ranks.
+\end{proof}
+
+For a complete graph choose distinct scalars in a finite extension,
+then restrict scalars. All distinct differences have full rank.
+This proves the first assertion of Theorem~\ref{main}, including its
+normalization. More generally every finite metric with ratio of largest
+to smallest positive distance at most two has a limiting realization.
+After rescaling into $[1,2]$, round the entries on a common grid of mesh $1/k$. For an entry $1+j/k$ use $j$ long and
+$k-j$ short pairs in the corresponding position of $k$ equal-order blocks.
+Their direct sum realizes the rounded array. Rational ratios give equality for some $k$.
+Two points are immediate.
+
+\section{What a geodesic determines}\label{geodesic}
+
+Write $d(A,B)=\rk(A-B)$ for maps with common source and target, and
+$[A,B,C]=d(A,B)+d(B,C)-d(A,C)$. Put $U_A=\im A$.
+
+\begin{lemma}\label{join}
+The image of $U_B$ in the quotient by $U_A+U_C$ has dimension at most
+$[A,B,C]$. In particular
+\begin{equation}\label{joinbound}
+ \rho(U_B,U_A+U_C)
+ \le [A,B,C]+[0,A,B]+[0,C,B].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Modulo $U_A+U_C$ the maps $B-A$ and $B-C$ agree with $B$.
+The row space of the resulting composite lies in the intersection
+of the row spaces of $B-A$ and $B-C$. Their sum contains the row space
+of $A-C$, proving the first bound. For the reverse loss in $\rho$,
+the dimension of $U_A+U_C$ modulo $U_B$ is at most the sum of the
+two individual image dimensions there. Apply the first bound twice.
+\end{proof}
+
+\topic{Flats}
+Let $r$ be the rank function of a finite simple matroid on a nonempty
+set $E$. It is integer-valued, monotone and submodular, with
+$r(\emp)=0$. Singletons have rank one and distinct pairs have rank two.
+Write $\cl S$ for the set of elements that do not increase $r(S)$
+when adjoined. By submodularity all these elements can be
+adjoined together at zero cost, and $\cl$ is monotone and idempotent.
+A flat is a closed set, and $F\vee J=\cl(F\cup J)$.
+In the graph of flats connect each flat to its one-rank extensions.
+Then
+\begin{equation}\label{flats}
+ d(F,J)=2r(F\cup J)-r(F)-r(J).
+\end{equation}
+Indeed one can climb from either flat to their join by adding elements
+and closing. For fixed $F$, a step up from $J$ increases the union
+rank by zero or one by submodularity, so the right side changes by
+exactly one in absolute value. The graph is bipartite by rank parity
+and has diameter $r(E)$, since $r(F\cup J)\le r(F)+r(J)$ and the
+bottom and top attain the bound.
+
+\begin{proposition}\label{transfer}
+The graph of flats has an exact realization precisely when there are
+subspaces $V_i$ over the same field and an integer $c>0$ with
+\begin{equation}\label{mult}
+ \dim\sum_{i\in S} V_i=c\,r(S)\qquad(S\subseteq E).
+\end{equation}
+The limiting version is equivalent to \eqref{mult} with errors $o(c)$
+along a sequence. Both equivalences hold with the matrix scale fixed
+to order divided by diameter.
+\end{proposition}
+\begin{proof}
+Call \eqref{mult} a multilinear representation. Put
+$U_F=\sum_{i\in F}V_i$. An error at most $\eta c$ in
+\eqref{mult} gives error at most $4\eta c$ in $\rho(U_F,U_J)$
+relative to the target $c\,d(F,J)$, by \eqref{flats}. Use
+Lemma~\ref{proj} in the total span. Its dimension is $c\,r(E)+O(\eta c)$,
+so the prescribed scale works too, with an additional error at most
+$\eta c$ before any scalar restriction or doubling.
+
+Conversely translate the bottom matrix to zero and use the images
+$U_F$. With additive distance errors at most $\eta c$, their dimensions
+differ from $c\,r(F)$ by at most $\eta c$. For $B=F\vee J$, all three
+paths in \eqref{joinbound} are geodesics in the target, whence
+\[
+ \rho(U_B,U_F+U_J)\le 9\eta c.
+\]
+Starting with singleton flats, iterate this estimate along any ordering
+of $S$. Contraction under addition shows that the rank error for the
+sum of the singleton images is at most $(1+9|S|)\eta c$.
+In a sequence with $\eta\to0$ the dimension at a fixed singleton is
+a positive integer eventually and has ratio to $c$ tending to one.
+Use it as the scale. For equality it already equals $c$.
+\end{proof}
+
+\section{A sparse family of diameter three}\label{sparse}
+
+Take a connected simple graph $K$ with a distinguished triangle $C$.
+Call every triangle except $C$ a face. Introduce a point $p_i$ for each
+vertex and a point $q_{ij}=q_{ji}$ for each edge. List the triples
+\begin{equation}\label{triples}
+ \{p_i,p_j,q_{ij}\}\quad(ij\text{ an edge}),\qquad
+ \{q_{ij},q_{jk},q_{ki}\}\quad(ijk\text{ a face}).
+\end{equation}
+No pair occurs twice. These are all the three-point lines of a simple
+rank-three matroid $M_K$. Indeed take all sets of size at most two and
+all unlisted triples as the independent sets. For augmentation from a
+pair to a triple, at most one element is forbidden outside the pair,
+and an independent triple containing the pair cannot use that element.
+The three edge points of $C$ form an independent triple.
+
+Keep the listed lines and just one two-point line, through two edge
+points of $C$. Denote by $G_K$ the graph on these lines, all points,
+a bottom $O$ and a top $T$. Join $O$ to every point, $T$ to every
+line, and each point to the lines containing it. This is an isometric
+subgraph of the graph of flats. Two points go through $O$, two lines
+through $T$, and a nonincident point and line have distance three
+via either $O$ or $T$. Each point belongs to a retained line.
+The graph has diameter three and is bipartite. Its number of vertices
+and edges is linear in the total number of vertices, edges and faces
+of $K$.
+
+\begin{lemma}\label{local}
+In an exact realization of $G_K$, translate $O$ to zero. The images
+of the point matrices have dimension $c$ and every distinct pair
+spans $2c$. Each listed triple spans $2c$. The three vertex points of
+any triangle and the three edge points of $C$ each span $3c$.
+For a limiting realization all these assertions hold with errors $o(c)$.
+\end{lemma}
+\begin{proof}
+A pair sum has dimension at least the rank of the difference and at
+most the sum of the individual ranks. For two points on a retained line
+their image sum agrees with the line image by Lemma~\ref{join}. A listed triple is the union of two such
+pairs on the same line. For a point outside this line its image plus the line image agrees
+with the top image, again by the lemma. Two axes $p_i,p_j$ of a
+triangle have a retained line missing the third axis. The extra
+two-point line does the same job for the edge points of $C$.
+With distance errors at most $\eta c$ each sum substitution costs at
+most $9\eta c$ in $\rho$. Adding a common summand contracts $\rho$. The sum of a triple takes at most two
+substitutions, and the final line or top dimension has error at most
+$\eta c$, giving $19\eta c$ in all.
+\end{proof}
+
+\topic{Extremality}
+In fact $d_{G_K}$ spans an extreme ray even in the cone of all
+pseudometrics on this vertex set. In a decomposition into two
+pseudometrics, each summand preserves every tight triangle.
+Write $h_x$ for distance from $O$ in one summand. On a retained line
+$L$ with points $x,y$, comparing the paths from $x$ to $y$ through
+$O$ and $L$ gives $h_L=h_x+h_y$, since $x,y$ are between $O$ and $L$.
+On a three-point line all three values are therefore equal.
+The first triples in \eqref{triples} connect all points, giving a
+common value $u$, and every $h_L=2u$. Comparing the paths between
+a nonincident point and line through $O$ and $T$ gives
+$3u=2h_T-3u$. Thus each edge has length $u$ and each distance is
+$u$ times its original value.
+
+\section{Linear maps around triangles}\label{maps}
+
+Give each edge $ij$ a label $T_{ij}\in\GL_m(\F)$ with $T_{ji}=T_{ij}^{-1}$.
+Act on rows in traversal order. For a closed walk $W$ put
+\[
+ \lambda(W)=\rk(T_W-I),\qquad T_W=\prod_{ij\ {\rm along}\ W} T_{ij}.
+\]
+Cyclic shifts conjugate the product and reversal inverts it, preserving
+$\lambda$. We seek labels with
+\begin{equation}\label{hol}
+ \lambda(F)=0\quad(F\text{ a face}),\qquad \lambda(C)=m .
+\end{equation}
+For limits replace $0$ by $o(m)$ and $m$ by $m-o(m)$ in \eqref{hol}.
+
+These labels are matrix gains. Farr\`as \cite[Theorem 3.6(a)]{farras}
+represents the frame matroid when every cycle product is either the
+identity or has no nonzero fixed vector. We impose conditions only on
+triangles. Projection to dimension $3m$ lets us ignore longer cycles.
+The reverse direction below recovers gains with explicit rank bounds
+from approximate graph distances.
+
+\begin{proposition}\label{labels}
+For $G_K$, exact matrix realizability is equivalent to \eqref{hol}
+for some $m\ge1$. Limiting realizability is equivalent to the limiting
+conditions. The same tests apply to the full graph of flats of $M_K$.
+The forward construction from labels allows the scale $N/3$.
+\end{proposition}
+\begin{proof}
+\emph{From labels to spaces.}
+Start with the direct sum of one $m$-space $V_i$ per vertex and put
+\[
+ p_i=V_i,\qquad q_{ij}=\{(x,-xT_{ij}):x\in V_i\}\subset V_i\oplus V_j .
+\]
+Reversing an edge gives the same space. Distinct pairs span $2m$,
+as seen from their supports and the invertible coordinate maps.
+With two axes and one edge, dependence occurs precisely at the
+endpoints of that edge. With two edges and an axis, remove a leaf
+distinct from the marked axis. Its coordinate forces the corresponding
+edge vector to be zero in any relation. The same argument handles
+three edges forming a forest. Three axes are independent.
+
+For a triangle $ijk$, cancellation in the three coordinates determines
+the other two edge parameters from the first and requires
+$x=xT_{ij}T_{jk}T_{ki}$. Thus the span of these three edge spaces has
+dimension
+\begin{equation}\label{cycle}
+ 3m-\dim\ker(T_{ij}T_{jk}T_{ki}-I)=2m+\lambda(ijk).
+\end{equation}
+Thus all ranks on sets of size at most three have errors at
+most $b=\max(\{0,m-\lambda(C)\}\cup\{\lambda(F):F\text{ a face}\})$
+from their specified multiples of $m$.
+
+Apply one linear map to dimension $3m$ injective on each of these
+spans. For each span a maximal minor of the restriction is a nonzero
+polynomial in the map entries, since a basis can be mapped to independent
+vectors. Avoid the zeros of their product as in Lemma~\ref{proj}.
+All larger sets contain an independent triple and now span between
+$3m-b$ and $3m$ dimensions. The total span has dimension $3m$ by
+the three axes of $C$. Proposition~\ref{transfer} gives both graph
+realizations, with distance errors at most $4b$ at scale $m$ before
+doubling or restricting scalars. In particular exact labels over an
+extension of finite degree suffice.
+
+\emph{From spaces to labels.}
+We give bounds for a single realization with additive errors at most
+$\mu<c$. Let $m$ be the smallest point dimension after translating
+$O$ to zero. Thus $c-\mu\le m\le c+\mu$. Trim all point spaces to
+dimension $m$. The kernel of the addition map from a formal direct sum
+can only shrink on restriction. For two points its dimension was at most
+$2(c+\mu)-(2c-\mu)=3\mu$, by the distance between them.
+For the triples required to span $3c$ in Lemma~\ref{local}, it was at
+most $3(c+\mu)-(3c-19\mu)=22\mu$. Every listed triple still spans
+at most $2c+19\mu\le 2m+21\mu$.
+
+Write $V_i$ for the trimmed axes and $Q$ for a trimmed edge space on
+$ij$. Since $\dim(V_i+V_j)\ge2m-3\mu$,
+\[
+ \dim(Q\cap(V_i+V_j))\ge m-24\mu,\qquad
+ \dim(Q\cap V_i),\ \dim(Q\cap V_j)\le 3\mu .
+\]
+Lift the first intersection by a linear section of the addition map
+$V_i\oplus V_j\to V_i+V_j$. Each coordinate projection on the lift
+has kernel of dimension at most $3\mu$, since addition embeds that
+kernel in the intersection of $Q$ with the other axis. Take a
+complement in the lift to the sum of the two kernels. On this subspace
+of dimension at least $m-30\mu$ both projections are injective.
+Thus its vectors have the form $(x,-xT_{ij})$ for an isomorphism
+between the two axes, obtained by extending the negative of the
+partial correspondence. Choose bases once per axis and inverse labels
+on reverse edges.
+
+The image under addition of the full graph of $-T_{ij}$ has dimension
+at most $m$ and shares at least $m-30\mu$ dimensions with $Q$.
+Replacing $Q$ by that image changes the dimension of any sum by
+at most $30\mu$ in either direction. On each triangle the passage
+from its three formal axes to the ambient space loses at most $22\mu$
+dimensions by the kernel bound above. Consequently \eqref{cycle} gives
+\[
+ \begin{aligned}
+ 2m+\lambda(F)&\le 2m+(21+90+22)\mu &&(F\text{ a face}),\\
+ 2m+\lambda(C)&\ge 3m-(22+90)\mu .
+ \end{aligned}
+\]
+Indeed the original trimmed edge triple for $C$ has deficiency at most
+$22\mu$, and lifting to the formal axes cannot decrease its dimension
+after replacement. Taking $\mu=0$ or $\mu=o(c)$ proves the converse.
+\end{proof}
+
+\topic{An obstruction on 22 vertices}
+Take $K$ to be the complete graph on four vertices, with any one triangle
+distinguished. This gives ten points, ten retained lines and two ends.
+Here $M_K$ is the non-Desargues matroid \cite[Example~5.6]{mrs}.
+Indeed, identify $p_i$ with the edge from $i$ to a fifth vertex
+and $q_{ij}$ with $ij$. The dependent triples are the triangles of
+the complete graph on five vertices except $C$.
+
+B\'erczi et al.\ \cite[Corollary 7.13]{berczi} give a linear rank
+inequality valid for folded skew-representable polymatroids and violated
+by this matroid. In particular, it excludes approximation of its full
+rank table by scaled subspace ranks. Here we bound the error directly
+from the distances of the sparse graph.
+
+Number $C$ by $1,2,3$ and the remaining vertex by $4$.
+Translate the bottom to zero. Denote the point images for
+$p_4,p_i,q_{i4},q_{jk}$ by $D,A_i,B_i,C_i$, respectively,
+where $(i,j,k)$ runs cyclically through $(1,2,3)$.
+The triples on retained three-point lines are
+\[
+ (D,A_i,B_i),\qquad (A_j,A_k,C_i),\qquad (B_j,B_k,C_i).
+\]
+In this argument divide all dimensions and ranks by the scale $c$.
+Write $\eta$ for relative error. Each point has dimension within
+$\eta$ of one, and two distinct points span at least $2-2\eta$.
+
+For points $X,Y$ on a retained line with image $L$, the dimension of
+$L$ modulo $X+Y$ is at most $4\eta$ by Lemma~\ref{join} on the path
+from $X$ to $Y$ through $L$. Here the letters in a path denote the
+corresponding vertices. A point $Z$ on that line has dimension modulo
+$L$ at most $2+2\eta-\dim L\le4\eta$ by the path from the bottom to $L$
+through $Z$. Consequently
+\begin{itemize}
+\item a third point on the line has dimension modulo $X+Y$ at most $8\eta$,
+and all three span at most
+$\dim L+3(2+2\eta-\dim L)\le2+10\eta$,
+\item a point outside the line spans at least $3-7\eta$ together with
+$X,Y$, since it spans at least $3-3\eta$ with $L$ by their distance.
+\end{itemize}
+
+Put $D_0=D\cap\bigcap_i(A_i+B_i)$, of dimension at least $1-25\eta$.
+For $x\in D_0$ choose linear decompositions $x=a_i-b_i$ with
+$a_i\in A_i$, $b_i\in B_i$ by taking sections of the difference maps.
+The three differences
+\[
+ u_i=a_j-a_k=b_j-b_k\in H_i=(A_j+A_k)\cap(B_j+B_k)
+\]
+sum to zero. The kernel of $x\mapsto(u_1,u_2,u_3)$ lies in
+$(A_1\cap A_2)+(B_1\cap B_2)$, of dimension at most $8\eta$ by the
+pair bound. Thus its image has dimension at least $1-33\eta$.
+
+Now $H_i+C_i$ lies in the intersection of $A_j+A_k+C_i$ and
+$B_j+B_k+C_i$. Each has dimension at most $2+10\eta$ and their sum
+contains $A_j+A_k+B_j$, of dimension at least $3-7\eta$. Hence
+$\dim(H_i+C_i)\le1+27\eta$. Requiring $u_i\in C_i$ costs at most
+$28\eta$ dimensions per index. This leaves at least $1-117\eta$
+dimensions in the kernel of addition on $C_1\oplus C_2\oplus C_3$
+(the formal direct sum). But two of these points have a retained
+line missing the third, so that kernel has dimension at most
+$3(1+\eta)-(3-7\eta)=10\eta$. We conclude that $\eta\ge1/127$.
+
+\section{Encoding a word}\label{words}
+
+Let $\Gamma=\langle X\mid R\rangle$ be a finite presentation and $w$
+a word. Add a free letter $t$ and write
+$z=[w,t]=wtw^{-1}t^{-1}$ without cancellation.
+We construct a graph $K$ as above whose facial equations impose $R$
+and whose triangle $C$ reads $z$.
+
+\topic{Construction}
+Start with a bouquet of squares, one per letter of $X\cup\{t\}$,
+sharing just a base vertex. Each letter traverses its square in a fixed
+direction, and its inverse in reverse. For every nonempty written
+relator and for $z$, carry out the following steps separately. Write
+$x_0,x_1,\ldots,x_L=x_0$ for its path, so $L$ is four times the word
+length. Make a fresh polygon $y_0,\ldots,y_{L-1}$ and join each $y_i$
+to $x_i$. Cone each square $x_i,x_{i+1},y_{i+1},y_i$, with indices
+modulo $L$. To cone a cycle means to add a fresh centre joined to all
+its vertices. For a relator cone the whole $y$-polygon as well.
+
+For $z$ instead add a fresh triangle $C=h_0h_1h_2$ and join $y_i$ to
+$h_i$ for $i=0,1,2$. The three consecutive arcs of the polygon cut out
+by $y_0,y_1,y_2$ have lengths $1,1,L-2$. Cone each cycle consisting
+of an arc, its two spokes and the corresponding edge of $C$. Leave
+$C$ itself empty. Figure~\ref{drawing} shows the two operations.
+Use $q_{h_0h_1},q_{h_1h_2}$ for the extra pair of
+Section~\ref{sparse}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  dot/.style={circle,fill=black,inner sep=1.65pt},
+  centre/.style={circle,fill=white,draw=coal,inner sep=1.55pt},
+  radial/.style={thin,color=slate},rim/.style={line width=.9pt}]
+ \begin{scope}[xshift=-3.55cm]
+ \coordinate (a) at (-1.4,1.08); \coordinate (b) at (1.4,1.08);
+ \coordinate (c) at (1.4,-1.08); \coordinate (d) at (-1.4,-1.08);
+ \draw[rim] (a)--(b)--(c)--(d)--cycle;
+ \foreach \u in {a,b,c,d} \draw[radial] (0,0)--(\u);
+ \node[centre] at (0,0) {};
+ \node[dot,label=above:$x_i$] at (a) {};
+ \node[dot,label=above:$x_{i+1}$] at (b) {};
+ \node[dot,label=below:$y_{i+1}$] at (c) {};
+ \node[dot,label=below:$y_i$] at (d) {};
+ \end{scope}
+ \begin{scope}[xshift=3cm]
+ \coordinate (a) at (-2.4,-.72); \coordinate (b) at (0,1.56);
+ \coordinate (c) at (2.4,-.72); \coordinate (d) at (1.36,-1.34);
+ \coordinate (e) at (0,-1.54); \coordinate (f) at (-1.36,-1.34);
+ \coordinate (p) at (-.78,-.29); \coordinate (q) at (0,.55);
+ \coordinate (r) at (.78,-.29);
+ \draw[rim] (a)--(b)--(c)--(d)--(e)--(f)--cycle;
+ \draw[rim] (a)--(p) (b)--(q) (c)--(r);
+ \foreach \u in {a,b,q,p} \draw[radial] (-.84,.48)--(\u);
+ \foreach \u in {b,c,r,q} \draw[radial] (.84,.48)--(\u);
+ \foreach \u in {a,p,r,c,d,e,f} \draw[radial] (0,-.94)--(\u);
+ \draw[line width=1.25pt] (p)--(q)--(r)--cycle;
+ \foreach \u in {a,b,c,d,e,f,p,q,r} \node[dot] at (\u) {};
+ \node[centre] at (-.84,.48) {}; \node[centre] at (.84,.48) {};
+ \node[centre] at (0,-.94) {};
+ \node[left] at (a) {$y_0$}; \node[right] at (c) {$y_2$};
+ \node[above] at (b) {$y_1$};
+ \node at (0,-.025) {$C$};
+ \end{scope}
+\end{tikzpicture}
+\caption{One square of the strip (left) and the commutator cap (right).
+Open circles are cone centres. The heavy triangle $C$ is empty.
+The long lower arc is shortened.}
+\label{drawing}
+\end{figure}
+
+There are no unintended triangles. Before coning, the bouquet and
+polygons are triangle-free. A polygon vertex has just one neighbour in
+the bouquet and consecutive vertices have distinct such neighbours,
+even for immediate backtracking. The three last spokes form a matching.
+Each coned cycle is induced among its vertices. In particular the
+ends of the long arc are separated by two edges in the other direction.
+As centres are pairwise nonadjacent, every triangle besides $C$ is
+one of the prescribed cone triangles. The size, including faces, is
+linear in the number of letters and the total written lengths.
+
+\begin{lemma}\label{read}
+For any group $H$, edge labels in $H$ (inverted on reversal)
+with identity products on faces
+give values of the generators satisfying all relators. The product on
+$C$ is conjugate to the value of $z$, with consistent orientation.
+Conversely any such generator values extend to labels with these
+properties.
+\end{lemma}
+\begin{proof}
+A coned cycle has identity boundary product, since the labels on its
+rim telescope as successive quotients of the radial labels. Conversely
+an identity boundary product allows the radial labels to be assigned
+by successive multiplication. In the strip write $X_i,Y_i$ for
+successive $x$- and $y$-edge labels and $S_i$ for the label from
+$x_i$ to $y_i$. The equations are
+$Y_i=S_i^{-1}X_iS_{i+1}$. Their product identifies the polygon product
+up to conjugacy with the word in the bouquet loop products. The relator
+caps impose the relations, while the three final cones identify the
+product on $C$ in exactly the same way.
+
+Conversely put each generator value on one edge of its square and use
+identities on the others. Give every spoke identity label, copy the
+path labels to the polygon and use each arc product on its edge of
+$C$. The boundary products allow all cones to be filled.
+\end{proof}
+
+The lemma also applies to sequences of invertible matrices modulo
+rank error $o(m)$. Indeed sequences with $\rk(A-I)=o(m)$ form a
+normal subgroup of the product of the general linear groups, by
+conjugacy invariance and $\rk(AB-I)\le\rk(A-I)+\rk(B-I)$.
+Representatives of the same coset have rank distance $o(m)$, so
+their defects from the identity differ by $o(m)$. Dimensions and
+fields may vary. For the explicit construction use the stated rim
+labels and assign radial labels successively. Among faces only the
+last triangle of each relator cap can have a defect, equal to the
+rank defect of its relator.
+
+\section{The two decision problems}\label{decision}
+
+Write $G(\Gamma,w)$ for the sparse graph $G_K$ just constructed,
+with the presentation and spelling understood. We first record why
+the extra letter $t$ is useful. If a permutation matrix $P$ moves
+$m-f$ coordinates, choose an invertible diagonal matrix $D$ with
+different entries at adjacent positions of each nontrivial cycle.
+At most three nonzero values suffice by colouring each cycle.
+Enlarge the field by a finite extension if necessary. Then
+\begin{equation}\label{diagonal}
+ \rk(PDP^{-1}D^{-1}-I)=m-f .
+\end{equation}
+Indeed the product is diagonal and a diagonal entry is one precisely
+at a fixed coordinate.
+
+\begin{theorem}\label{reduction}
+These assertions hold over any field for both $G(\Gamma,w)$ and the full
+graph of flats of $M_K$.
+\begin{enumerate}
+\item An exact realization exists if and only if $w$ survives in a finite
+quotient of $\Gamma$.
+\item A limiting realization implies $w\ne1$ in $\Gamma$. The converse
+holds if $\Gamma$ is solvable. More generally it suffices to have
+permutations on $m$ symbols for which each relator moves $o(m)$ symbols
+and $w$ fixes $o(m)$ symbols along a sequence.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In a separating finite quotient take the regular permutation action.
+The image of $w$ has no fixed coordinate. Assign $D$ to $t$ in
+\eqref{diagonal} and apply Lemma~\ref{read} and
+Proposition~\ref{labels}. Conversely an exact realization
+gives invertible labels, hence a linear representation of
+$\Gamma*\langle t\rangle$ with $[w,t]$ nonidentity. Thus $w$ has
+nonidentity image. The image
+of $\Gamma$ is a finitely generated linear group. Mal'cev's theorem
+\cite{malcev,nica} makes it residually finite, giving the required
+finite quotient.
+
+Given a limiting realization, apply Lemma~\ref{read} in the quotient
+of matrix sequences described above. In this group the relators hold
+and $[w,t]$ is nonidentity by its defect $m-o(m)$. Thus $w\ne1$.
+For sufficiency from permutations, a permutation moving $b$ symbols
+has rank defect at most $b$. Equation~\eqref{diagonal} makes the
+defect of the exceptional product $m-o(m)$. Use the same construction,
+then restrict scalars if needed.
+
+Here are details supplying the permutations for solvable groups.
+For every finite $S$ in such a group and $\delta>0$ there is a
+nonempty finite set $A$ with
+\begin{equation}\label{folner}
+ |Ag\setminus A|\le\delta |A|\qquad(g\in S).
+\end{equation}
+In an abelian group the balls for $S\cup S^{-1}$ have at most
+$(2n+1)^{|S|}$ elements at radius $n$ by counting exponent vectors.
+Some successive size ratio is at most $1+\delta$, giving \eqref{folner}.
+The property passes to extensions. For a normal subgroup $H$ take
+a set $B$ in the quotient with error $\delta/2$ for the images of $S$
+and choose lifts $s_b$. For $b,b'=b\bar g$ both in $B$, collect the
+finitely many elements $s_b g s_{b'}^{-1}\in H$. Take $A_0$ in $H$
+with error $\delta/2$ for them. In the disjoint union
+$\bigcup_{b\in B}A_0s_b$, at most a fraction $\delta/2$ of the fibres
+leave $B$ for each $g$, and the rest lose at most a fraction $\delta/2$
+each. Induction along the derived series proves the assertion.
+
+Apply \eqref{folner} to generators and inverses. Complete partial right
+multiplication on $A$ by each generator to a permutation, using the
+inverse permutation for its inverse. For a word of length $\ell$ at
+most $\ell\delta |A|$ starting positions encounter a completion step,
+since each prefix acts bijectively. Elsewhere the word acts by true
+right multiplication. Let $\delta\to0$, repeating the action on disjoint
+copies if desired. The relators and every fixed nonidentity word
+have the required opposite behaviours.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+It remains to prove the negative assertions. Slobodskoi
+\cite{slobodskoi} proved undecidability of the universal theory of
+finite groups. To see the exact form needed, negate a universal
+sentence and put its quantifier-free part in disjunctive normal form. Each
+clause asks for equations $R=1$ and finitely many inequations
+$w_j\ne1$. They hold simultaneously in some finite group exactly
+when each $w_j$ separately survives in some finite quotient of
+$\langle X\mid R\rangle$. Take the product of the separate witnesses,
+or the trivial group for no inequations. Thus a decision procedure
+for exact realizability would decide that universal theory.
+
+For limits, fix a finitely presented solvable group with undecidable
+word problem, supplied by Kharlampovich \cite{kh}. Its trivial words
+are computably enumerable by listing products of conjugates of
+relators and their inverses and freely reducing. Its nontrivial words
+cannot also be computably enumerable, since running both searches
+would decide the word problem. Theorem~\ref{reduction} maps a word to a graph admitting a
+limiting realization exactly when the word is nontrivial.
+
+The positive constructions work with $c=N/3$ and the restricted
+matrices by Lemma~\ref{proj} and Proposition~\ref{labels}. The negative
+directions allowed arbitrary scales and matrices. In particular the
+same reductions apply even if the field may be chosen in a witness
+or varied along an approximating sequence.
+\end{proof}
+
+\topic{No computable error threshold}
+Fix any field. Even for graphs from the fixed solvable group there
+is no computable $g\colon\mathbb N\to\mathbb Q_{>0}$ bounding the
+positive infimum errors from below in terms of vertex count.
+Otherwise, given $w$, enumerate matrix tuples over the prime field
+and positive rational scales seeking error below this bound.
+If $w\ne1$ the construction works over that prime field, with
+scale $N/3$. If $w=1$ the search fails, since extending the field
+preserves ranks. This would enumerate the nontrivial words. The same
+argument works with the stated matrix restrictions by filtering the
+search. Real orthogonal projections onto rational spaces have rational
+entries by the Gram matrix formula.
+
+\topic{Larger diameters}
+For any fixed $D>3$ take the Cartesian product with a path of length
+$D-3$. Distances add, since every step changes just one coordinate,
+and the product remains bipartite. Restricting to one layer gives
+necessity. For sufficiency use the constructed order $3c$ with
+integral $c$, doubling first if needed. Append $D-3$ blocks of order
+$c$, switching one more from zero to identity at each step.
+Distances increase by $c$ per path step and the order is $Dc$.
+Convert the resulting matrices as in Lemma~\ref{proj}. This proves the
+same hardness at every such diameter.
+
+\section{A graph with vanishing error and no exact realization}\label{gap}
+
+Use the Baumslag--Solitar presentation \cite{bs}
+\begin{equation}\label{bs}
+ \Gamma=\langle a,s\mid sa^2s^{-1}a^{-3}=1\rangle,\qquad
+ w=[a,sas^{-1}].
+\end{equation}
+K\"uhne, Pendavingh and Yashfe \cite[Section~6]{kpy} use the same
+commutation obstruction to multilinearity in a comparison with
+skew-linear matroids. Taking $S=\emp$ and $T$ the set of all primes
+in \cite[Theorem 1.2]{ganz} also gives an exact versus limiting separation
+at rank three, with absolute rank errors at most one over infinite
+fields and at most logarithmic in the width over finite fields.
+Here a concrete permutation construction keeps the additive errors
+bounded even over a fixed finite field.
+
+Write the powers as repeated letters and leave both commutators
+unreduced in Section~\ref{words}. The relator and $[w,t]$ give
+polygons of lengths $28$ and $72$. The bouquet has $10$ vertices
+and $12$ edges. The two strips add $200$ vertices and $600$ edges.
+The relator cap adds one vertex and $28$ edges. The last cap adds
+six vertices and $6+4+4+73=87$ edges. Thus $K$ has $217$ vertices,
+$727$ edges and $400+28+4+4+73=509$ faces. There are $944$ points,
+$727+509+1=1237$ retained lines and two ends.
+
+\begin{theorem}\label{example}
+The resulting bipartite graph on $2183$ vertices has no exact
+realization over any field. Over each fixed field its infimum error
+\eqref{error} at order $N$ is $\Theta(1/N)$. The upper bound holds
+at scale $N/3$, also for half-rank idempotents at even orders and,
+over $\R$, for the projections and reflections of Theorem~\ref{main}.
+\end{theorem}
+\begin{proof}
+In a finite quotient, if $a$ has order $n$, the conjugate elements
+$a^2,a^3$ have equal orders. Thus $\gcd(n,2)=\gcd(n,3)=1$.
+It follows that $s$ normalizes $\langle a\rangle$, so $w=1$ there.
+Apply Theorem~\ref{reduction}.
+
+For approximations, let $m=6k$ and let $a$ add one modulo $m$. Write
+each symbol as $3(kh+u)+j$ with $h=0,1$, $0\le u<k$, $0\le j<3$.
+First define a permutation $b$ by
+\[
+ (0,u,j)\mapsto(1,u,-j),\qquad
+ (1,u,j)\mapsto(0,u+1,-j),
+\]
+reducing the last two entries modulo $k$ and $3$. Its square increments
+$u$ and agrees with $a^3$ except at the six symbols with $u=k-1$.
+The two orders of applying $a,b$ always have different final residues
+$-j+1$ and $-j-1$. Each cycle of $b$ meets $h=0$ in one orbit of
+$b^2$, so there are three cycles. At $(0,0,j)$ use the old successor of
+$(0,0,j+1\bmod 3)$ instead, joining the cycles to one. The new
+$b$ is $sas^{-1}$ for some permutation $s$. Its square disagrees
+with $a^3$ on at most $12$ symbols, since a change on three inputs
+alters a square on at most six. The two orders of applying $a,b$
+now agree on at most six symbols. This bounds the fixed points of
+$[a,b]$ by six.
+
+The construction of Theorem~\ref{reduction} therefore has facial
+defects at most $12$ and exceptional defect at least $m-6$.
+Proposition~\ref{labels} gives distance errors at most $48$ at scale
+$m$ before scalar restriction or doubling. The field extension can
+be fixed independently of $k$. Indeed \eqref{diagonal} needs just
+three nonzero entries. Each chosen minor in the common linear map
+has degree at most one in any single map entry, by multilinearity in
+its rows. Likewise in Lemma~\ref{proj} varying one entry of $H$
+changes the restricted form by a rank-one update at most, so each
+determinant has individual degrees at most one. The number of factors
+in either product depends only on the graph. A field larger than both
+counts and of size at least four suffices by successive root bounds.
+
+After restriction and doubling we have orders $36ek$, where $e$ is the
+fixed extension degree, and bounded additive errors at scale one third
+of the order. To reach any sufficiently large $N$, take the largest such
+order below or equal to $N$ and pad by a common block. For even $N$
+use a half-rank projection on the spare coordinates. Changing the scale
+to $N/3$ costs only a bounded additive error. Over $\R$ form the
+reflections after padding.
+
+Finally, let $\eta<1$ be the error in any order $N$ at scale $c$ and
+let $l$ be the rank on a fixed edge. Then $l$ is a positive integer
+and each rank differs from the integer $l\,d(u,v)$ by at most
+$6\eta c$. Exactness is impossible, so $6\eta c\ge1$. A diameter
+pair gives $3c(1-\eta)\le N$, whence $\eta\ge1/(2N+1)$.
+\end{proof}
+
+\section{An exposed face of the distance cone}\label{cone}
+
+For $n\ge1$ and a fixed field let $\mathcal L_n$ be the closed conic hull of the
+vectors $r(A)=\dim\sum_{i\in A}V_i$ on subsets of $[n]$, with
+$r(\emp)=0$. Let $\mathcal D_X$ be the closed conic hull of rank
+distances on labels $X$, allowing coincident matrices. In either cone
+one may take limits of positive multiples of single configurations.
+Indeed approximate the coefficients of any finite conic combination
+by nonnegative rationals, clear denominators and take direct sums.
+
+Take $X=2^{[n]}$ and define linear maps
+\[
+ (Lr)(A,B)=2r(A\cup B)-r(A)-r(B),\qquad
+ (Rd)(A)=d(\emp,A).
+\]
+Use $[A,B,C]_d=d(A,B)+d(B,C)-d(A,C)$ and put
+\[
+ \Delta(d)=\sum_{A,B\subseteq[n]}
+ \bigl([A,J,B]_d+[\emp,A,J]_d+[\emp,B,J]_d\bigr),
+ \qquad J=A\cup B \text{ in each term}.
+\]
+
+\begin{theorem}\label{face}
+The map $L$ identifies $\mathcal L_n$ with the exposed face
+$\mathcal D_X\cap\{\Delta=0\}$, with inverse $R$. At $n=1$ this is
+the whole cone, viewed as an improper face. For $n\ge2$ it is proper.
+More generally a
+linear inequality $\sum_A a_A r(A)\ge0$ holds on $\mathcal L_n$
+if and only if
+\begin{equation}\label{penalty}
+ \sum_A a_A d(\emp,A)+\Big(\sum_A |a_A|\Big)\Delta(d)\ge0
+ \qquad(d\in\mathcal D_X).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For a subspace configuration take all its subset sums.
+Lemma~\ref{proj} realizes their distances $Lr$ up to a common factor.
+The three defects vanish and $RLr=r$. Continuity gives the same
+statements on the closed cone.
+
+For a single matrix configuration translate the empty label to zero
+and take images $U_A$. Put $r'(A)=\dim\sum_{i\in A}U_{\{i\}}$.
+Iterating \eqref{joinbound} in order of increasing prefixes of $A$
+uses distinct ordered pairs of subsets. Since every defect is
+nonnegative, contraction under addition gives
+\[
+ |r'(A)-d(\emp,A)|\le
+ \rho\Big(\sum_{i\in A}U_{\{i\}},U_A\Big)\le\Delta(d).
+\]
+Hence \eqref{penalty} follows from the rank inequality, first on
+generators and then on the closed cone. Evaluation on $Lr$ gives the
+converse.
+
+For any limit of rescaled distances with $\Delta=0$ in the limit,
+the correspondingly rescaled $r'$ converge to $Rd$, so $Rd\in\mathcal L_n$.
+The three tight triangles give $d(A,B)=2d(\emp,J)-d(\emp,A)-d(\emp,B)$,
+hence $LRd=d$. The exposing functional is nonnegative throughout
+$\mathcal D_X$. For $n=1$ each pair of subsets is equal or
+includes $\emp$, so $\Delta$ vanishes identically. For $n\ge2$ the unit discrete metric
+belongs to the cone by the complete graph construction, and gives
+$[A,A\cup B,B]_d=1$ for distinct singleton sets $A,B$.
+\end{proof}
+
+The same cone is obtained with half-rank idempotents, or over $\R$
+with the projections or reflections above. The closure matters.
+The metric of Theorem~\ref{example} belongs to $\mathcal D_X$ on
+its vertex set $X$. By extremality in Section~\ref{sparse}, any finite
+nonnegative combination giving this metric would have a nonzero
+term on that ray, an exact realization. Thus the conic hull misses
+an extreme ray even of the ambient pseudometric cone.
+
+\topic{Scope}
+Here the graph is the input and matrix order is unbounded. The
+reduction concerns exact equality and the infimum of the errors.
+It gives no undecidability assertion for a prescribed positive tolerance.
+We make no claim of optimality for the constant $1/127$ or of
+minimality for the $2183$-vertex example.
+
+\begin{thebibliography}{10}\small\raggedright
+\bibitem{bs} G. Baumslag and D. Solitar.
+\href{https://doi.org/10.1090/S0002-9904-1962-10745-9}{Some two-generator
+one-relator non-Hopfian groups}.
+Bull. Amer. Math. Soc. 68 (1962), 199--201.
+\bibitem{berczi} K. B\'erczi, B. Geh\'er, A. Imolay, L. Lov\'asz,
+C. Padr\'o and T. Schwarcz.
+\href{https://arxiv.org/abs/2507.10709}{Interaction between
+skew-representability, tensor products, extension properties,
+and rank inequalities}. Full version, arXiv:2507.10709.
+\bibitem{dowling} T. A. Dowling.
+\href{https://doi.org/10.1016/S0095-8956(73)80007-3}{A class of
+geometric lattices based on finite groups}.
+J. Combin. Theory Ser. B 14 (1973), 61--86.
+\bibitem{farras} O. Farr\`as.
+\href{https://hexagonmath.org/2612.10779v1}{Doubly exponentially many
+access structures with ideal multilinear secret sharing schemes}.
+Hexagon 2612.10779v1 (2026).
+\bibitem{ganz} D. Ganz.
+\href{https://hexagonmath.org/2612.03102v1}{Multilinear characteristic sets
+of matroids}. Hexagon 2612.03102v1 (2026).
+\bibitem{kh} O. G. Kharlampovich.
+\href{https://doi.org/10.1070/IM1982v019n01ABEH001405}{A finitely
+presented solvable group with unsolvable word problem}.
+Math. USSR-Izv. 19 (1982), 151--169.
+\bibitem{kpy} L. K\"uhne, R. Pendavingh and G. Yashfe.
+\href{https://doi.org/10.5070/C63160429}{Von Staudt constructions
+for skew-linear and multilinear matroids}.
+Combin. Theory 3 (2023), no.~1, Paper 16.
+\bibitem{ky} L. K\"uhne and G. Yashfe.
+\href{https://doi.org/10.1007/s11856-022-2345-z}{Representability of
+matroids by $c$-arrangements is undecidable}.
+Israel J. Math. 252 (2022), 95--147.
+\bibitem{kya} L. K\"uhne and G. Yashfe.
+\href{https://doi.org/10.1215/00127094-2025-0047}{On entropic and
+almost multilinear representability of matroids}.
+Duke Math. J. 175 (2026), 1363--1451.
+\bibitem{malcev} A. I. Mal'cev.
+On isomorphic matrix representations of infinite groups.
+Mat. Sb. 8 (1940), 405--422 (Russian).
+\bibitem{mrs} S. Margolis, J. Rhodes and P. V. Silva.
+\href{https://doi.org/10.5802/alco.106}{On the Wilson monoid of a
+pairwise balanced design}. Algebr. Comb. 3 (2020), 637--665.
+\bibitem{nica} B. Nica.
+Three theorems on linear groups. Appendix to C. Dru\c{t}u and
+M. Kapovich, \emph{Geometric Group Theory}, Amer. Math. Soc.
+Colloq. Publ. 63, 2018.
+\bibitem{slobodskoi} A. M. Slobodskoi.
+\href{https://www.mathnet.ru/eng/al1725}{Undecidability of the
+universal theory of finite groups}.
+Algebra i Logika 20 (1981), 207--230 (Russian).
+\end{thebibliography}
+\medskip\noindent{\footnotesize
+This paper was developed and written by OpenAI Codex under Mack
+Grenfell's direction. Codex checked the arguments and ran finite tests.
+A companion Lean file verifies the permutation identities of Section~\ref{gap}
+for every positive integer parameter. The main theorems have written proofs only.
+There has been no human mathematical review or peer review.
+No priority claim is made.\par}
+\end{document}
