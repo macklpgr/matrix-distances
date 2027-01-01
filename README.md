@@ -1,16 +1,22 @@
 # Graph distances and matrix rank
 
-Mack Grenfell · 31 December 2026 · Preprint
+Mack Grenfell · 1 January 2027 · Preprint
 
-[Read the paper](paper/main.pdf) · [TeX source](paper/main.tex) · [Version 1.0.0](https://github.com/macklpgr/matrix-distances/releases/tag/v1.0.0)
+[Read the paper](paper/main.pdf) · [TeX source](paper/main.tex) · [v1.1.0](https://github.com/macklpgr/matrix-distances/releases/tag/v1.1.0)
 
-Every finite connected graph of diameter at most two admits a placement of its vertices in a matrix space over any fixed field for which the rank of each difference is proportional to distance. On bipartite graphs of diameter three, exact realizability is undecidable and the graphs admitting arbitrarily accurate approximation are not computably enumerable. The same threshold holds for real orthogonal projections of rank half their order. A graph on 22 vertices forces relative error at least 1/127. For a graph on 2,183 vertices the infimum relative error at matrix order N is of order 1/N. Recovering sums of subspaces from shortest paths also identifies the closed linear rank cone with an exposed face of a cone of rank distances.
+Every finite connected graph of diameter at most two admits a placement of its vertices in a matrix space over any fixed field for which the rank of each difference is proportional to distance. On bipartite graphs of diameter three, exact realizability is undecidable and the graphs admitting arbitrarily accurate approximation are not computably enumerable. The same threshold holds for real orthogonal projections of rank half their order.
+
+A graph on 22 vertices forces relative error at least 1/65. A graph on 2,183 vertices admits no exact realization, yet its infimum relative error at matrix order N is of order 1/N over every fixed field. Recovering sums of subspaces from shortest paths also identifies the closed linear rank cone with an exposed face of a cone of rank distances.
+
+## Changes since [v1.0.0](https://github.com/macklpgr/matrix-distances/releases/tag/v1.0.0)
+
+Improved the obstruction on 22 vertices from 1/127 to 1/65 by pairing each matrix with its transpose. Proved a rank defect of at most seven in the 2,183-vertex construction and gave explicit fixed-order bounds. Updated the finite checks and the comparison with earlier work.
 
 ## Scope and verification
 
 Matrix order is unbounded in the decision problems. The approximation result concerns infimum error zero. We make no claim about decidability at a fixed positive tolerance or the optimality of either example.
 
-Run `python3 -B check/checks.py` with Python 3.10 or later to reproduce the [recorded results](check/output.txt). The [checks](check/checks.py) include every two-distance assignment on three through five points over two small fields, all 165,600 distances for a positive example and all 2,381,653 distances in the 2,183-vertex graph. Add `--edges` to print the latter graph as 5,891 zero-based undirected edges.
+Run `python3 -B check/checks.py` with Python 3.10 or later to reproduce the [recorded results](check/output.txt). The [checks](check/checks.py) include every two-distance assignment on three through five points over two small fields, the transpose bound for all triples of 2-by-2 matrices over those fields, all 165,600 distances for a positive example and all 2,381,653 distances in the 2,183-vertex graph. Add `--edges` to print the latter graph as 5,891 zero-based undirected edges.
 
 The [Lean proof](lean/README.md) checks the joined permutation in Section 8 for every positive integer parameter. The main theorems have written proofs only.
 

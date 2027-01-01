@@ -41,7 +41,7 @@
 \begingroup\setlength{\parindent}{0pt}
 {\fontsize{23}{27}\selectfont\bfseries Graph distances and matrix rank\par}
 \vspace{8pt}
-{\color{slate}Mack Grenfell\hfill 31 December 2026\par}
+{\color{slate}Mack Grenfell\hfill v1.1.0 \enspace 1 January 2027\par}
 \vspace{11pt}
 \small\textbf{Abstract.}
 Every graph of diameter two admits a placement of its vertices in a matrix
@@ -84,7 +84,7 @@ prescribe $c=N/D$.
 \end{theorem}
 
 Section~\ref{maps} gives a graph on $22$ vertices forcing relative
-error at least $1/127$. The graph in Section~\ref{gap} admits a
+error at least $1/65$. The graph in Section~\ref{gap} admits a
 limiting realization but no exact one.
 Both examples use the same four levels. A vertex at
 distance one from a chosen origin represents a subspace. A vertex at
@@ -201,18 +201,28 @@ Write $d(A,B)=\rk(A-B)$ for maps with common source and target, and
 $[A,B,C]=d(A,B)+d(B,C)-d(A,C)$. Put $U_A=\im A$.
 
 \begin{lemma}\label{join}
-The image of $U_B$ in the quotient by $U_A+U_C$ has dimension at most
-$[A,B,C]$. In particular
+Let $q(A,B,C)$ be the dimension of the image of $U_B$ modulo $U_A+U_C$.
+Then
+\[
+ q(A,B,C)+q(A^{\mathsf T},B^{\mathsf T},C^{\mathsf T})\le [A,B,C].
+\]
+In particular
 \begin{equation}\label{joinbound}
  \rho(U_B,U_A+U_C)
  \le [A,B,C]+[0,A,B]+[0,C,B].
 \end{equation}
 \end{lemma}
 \begin{proof}
-Modulo $U_A+U_C$ the maps $B-A$ and $B-C$ agree with $B$.
-The row space of the resulting composite lies in the intersection
-of the row spaces of $B-A$ and $B-C$. Their sum contains the row space
-of $A-C$, proving the first bound. For the reverse loss in $\rho$,
+Put $E=B-A$, $F=B-C$ and $i=\dim(\im E\cap\im F)$.
+The sum $\im E+\im F$ maps onto the image of $U_B$ modulo $U_A+U_C$,
+and the kernel contains $\im(A-C)$. Thus
+$q(A,B,C)\le\rk E+\rk F-i-\rk(A-C)$.
+Modulo $U_{A^{\mathsf T}}+U_{C^{\mathsf T}}$ the maps
+$E^{\mathsf T},F^{\mathsf T}$ agree with $B^{\mathsf T}$.
+The row space of the quotient map composed with $B^{\mathsf T}$ lies
+in the intersection of their row spaces. Thus
+$q(A^{\mathsf T},B^{\mathsf T},C^{\mathsf T})\le i$.
+For the reverse loss in $\rho$,
 the dimension of $U_A+U_C$ modulo $U_B$ is at most the sum of the
 two individual image dimensions there. Apply the first bound twice.
 \end{proof}
@@ -313,10 +323,13 @@ pairs on the same line. For a point outside this line its image plus the line im
 with the top image, again by the lemma. Two axes $p_i,p_j$ of a
 triangle have a retained line missing the third axis. The extra
 two-point line does the same job for the edge points of $C$.
-With distance errors at most $\eta c$ each sum substitution costs at
-most $9\eta c$ in $\rho$. Adding a common summand contracts $\rho$. The sum of a triple takes at most two
-substitutions, and the final line or top dimension has error at most
-$\eta c$, giving $19\eta c$ in all.
+With additive distance errors at most $\eta c$ each sum substitution
+costs at most $9\eta c$ in $\rho$. Write $X,Y,Z$ for the point images
+and $L$ for the line image through the first two points. Replacing
+$X+Y+Z$ by $L+Z$ costs at most $9\eta c$ by contraction. If the third
+point is on the line, $\dim(L+Z)-\dim L\le\rho(X+Z,L)\le9\eta c$.
+Otherwise replace $L+Z$ by the top image. The final line or top
+dimension has error at most $\eta c$, giving $19\eta c$ in all.
 \end{proof}
 
 \topic{Extremality}
@@ -455,33 +468,34 @@ by this matroid. In particular, it excludes approximation of its full
 rank table by scaled subspace ranks. Here we bound the error directly
 from the distances of the sparse graph.
 
-Number $C$ by $1,2,3$ and the remaining vertex by $4$.
-Translate the bottom to zero. Denote the point images for
+Translate the bottom to zero, replace each matrix $M$ by
+$M\oplus M^{\mathsf T}$ and double $c$. This preserves the relative
+error $\eta$. By additivity and Lemma~\ref{join}, each $q$ is now
+at most half the corresponding triangle defect. Divide dimensions
+and ranks by the new scale.
+
+Number $C$ by $1,2,3$ and the remaining vertex by $4$. Denote the point images for
 $p_4,p_i,q_{i4},q_{jk}$ by $D,A_i,B_i,C_i$, respectively,
 where $(i,j,k)$ runs cyclically through $(1,2,3)$.
 The triples on retained three-point lines are
 \[
  (D,A_i,B_i),\qquad (A_j,A_k,C_i),\qquad (B_j,B_k,C_i).
 \]
-In this argument divide all dimensions and ranks by the scale $c$.
-Write $\eta$ for relative error. Each point has dimension within
-$\eta$ of one, and two distinct points span at least $2-2\eta$.
+Each point has dimension within $\eta$ of one, each line within
+$2\eta$ of two, and two distinct points span at least $2-2\eta$.
 
-For points $X,Y$ on a retained line with image $L$, the dimension of
-$L$ modulo $X+Y$ is at most $4\eta$ by Lemma~\ref{join} on the path
-from $X$ to $Y$ through $L$. Here the letters in a path denote the
-corresponding vertices. A point $Z$ on that line has dimension modulo
-$L$ at most $2+2\eta-\dim L\le4\eta$ by the path from the bottom to $L$
-through $Z$. Consequently
-\begin{itemize}
-\item a third point on the line has dimension modulo $X+Y$ at most $8\eta$,
-and all three span at most
-$\dim L+3(2+2\eta-\dim L)\le2+10\eta$,
-\item a point outside the line spans at least $3-7\eta$ together with
-$X,Y$, since it spans at least $3-3\eta$ with $L$ by their distance.
-\end{itemize}
+For distinct points $X,Y$ on a retained line $L$, use the same letters for
+their images. The path $X,L,Y$ bounds the dimension of $L$ modulo
+$X+Y$ by $(2+2\eta-(2-2\eta))/2=2\eta$. For any point $Z$ on $L$,
+the path $O,Z,L$ bounds its dimension modulo $L$ by
+$(2+2\eta-\dim L)/2\le2\eta$. Thus $Z$ loses at most $4\eta$
+dimensions on intersection with $X+Y$, and the three points span
+at most $\dim L+\tfrac32(2+2\eta-\dim L)\le2+4\eta$.
+A point outside $L$ spans at least $3-3\eta$ with $L$ by their
+distance, hence at least $3-5\eta$ with $X,Y$.
 
-Put $D_0=D\cap\bigcap_i(A_i+B_i)$, of dimension at least $1-25\eta$.
+Put $D_0=D\cap\bigcap_i(A_i+B_i)$, of dimension at least
+$1-\eta-3(4\eta)=1-13\eta$.
 For $x\in D_0$ choose linear decompositions $x=a_i-b_i$ with
 $a_i\in A_i$, $b_i\in B_i$ by taking sections of the difference maps.
 The three differences
@@ -490,17 +504,20 @@ The three differences
 \]
 sum to zero. The kernel of $x\mapsto(u_1,u_2,u_3)$ lies in
 $(A_1\cap A_2)+(B_1\cap B_2)$, of dimension at most $8\eta$ by the
-pair bound. Thus its image has dimension at least $1-33\eta$.
+pair bound. Thus its image has dimension at least $1-21\eta$.
 
-Now $H_i+C_i$ lies in the intersection of $A_j+A_k+C_i$ and
-$B_j+B_k+C_i$. Each has dimension at most $2+10\eta$ and their sum
-contains $A_j+A_k+B_j$, of dimension at least $3-7\eta$. Hence
-$\dim(H_i+C_i)\le1+27\eta$. Requiring $u_i\in C_i$ costs at most
-$28\eta$ dimensions per index. This leaves at least $1-117\eta$
-dimensions in the kernel of addition on $C_1\oplus C_2\oplus C_3$
-(the formal direct sum). But two of these points have a retained
-line missing the third, so that kernel has dimension at most
-$3(1+\eta)-(3-7\eta)=10\eta$. We conclude that $\eta\ge1/127$.
+Now $S_i=H_i+C_i$ lies in the intersection of $A_j+A_k+C_i$ and
+$B_j+B_k+C_i$. Each has dimension at most $2+4\eta$ and their sum
+contains $A_j+A_k+B_j$, of dimension at least $3-5\eta$. Hence
+$\dim S_i\le1+13\eta$. Two of the $C_i$ have a retained line missing
+the third, so $\dim\sum_i S_i\ge\dim\sum_i C_i\ge3-5\eta$.
+The triples $(u_1,u_2,u_3)$ lie in the kernel of addition on the
+formal direct sum of the $S_i$. Thus
+\[
+ 1-21\eta\le\sum_i\dim S_i-\dim\sum_i S_i
+ \le 3(1+13\eta)-(3-5\eta)=44\eta,
+\]
+giving $\eta\ge1/65$.
 
 \section{Encoding a word}\label{words}
 
@@ -675,6 +692,7 @@ nonempty finite set $A$ with
 In an abelian group the balls for $S\cup S^{-1}$ have at most
 $(2n+1)^{|S|}$ elements at radius $n$ by counting exponent vectors.
 Some successive size ratio is at most $1+\delta$, giving \eqref{folner}.
+
 The property passes to extensions. For a normal subgroup $H$ take
 a set $B$ in the quotient with error $\delta/2$ for the images of $S$
 and choose lifts $s_b$. For $b,b'=b\bar g$ both in $B$, collect the
@@ -711,8 +729,10 @@ word problem, supplied by Kharlampovich \cite{kh}. Its trivial words
 are computably enumerable by listing products of conjugates of
 relators and their inverses and freely reducing. Its nontrivial words
 cannot also be computably enumerable, since running both searches
-would decide the word problem. Theorem~\ref{reduction} maps a word to a graph admitting a
-limiting realization exactly when the word is nontrivial.
+would decide the word problem. Section~\ref{words} computes
+$G(\Gamma,w)$ from $w$ without finding F{\o}lner sets.
+By Theorem~\ref{reduction} this graph admits a limiting realization
+exactly when $w\ne1$ in $\Gamma$.
 
 The positive constructions work with $c=N/3$ and the restricted
 matrices by Lemma~\ref{proj} and Proposition~\ref{labels}. The negative
@@ -752,14 +772,23 @@ Use the Baumslag--Solitar presentation \cite{bs}
  \Gamma=\langle a,s\mid sa^2s^{-1}a^{-3}=1\rangle,\qquad
  w=[a,sas^{-1}].
 \end{equation}
+Glebsky and Rivera \cite[after Theorem~2]{gr} note that this relation
+is unstable in permutations.
+Cornulier \cite[Example~3.17]{cornulier} proves that $BS(2,3)$ has
+linear sofic profile. For reciprocal accuracy $r$, on any fixed finite
+set of group elements represented by word prefixes this gives
+permutations on $O(r)$ symbols with $O(1)$ exceptions per prescribed
+product and $O(1)$ agreements per pair of distinct elements.
+
 K\"uhne, Pendavingh and Yashfe \cite[Section~6]{kpy} use the same
 commutation obstruction to multilinearity in a comparison with
 skew-linear matroids. Taking $S=\emp$ and $T$ the set of all primes
 in \cite[Theorem 1.2]{ganz} also gives an exact versus limiting separation
 at rank three, with absolute rank errors at most one over infinite
 fields and at most logarithmic in the width over finite fields.
-Here a concrete permutation construction keeps the additive errors
-bounded even over a fixed finite field.
+Here we give permutations on exactly $6k$ symbols for every $k\ge1$
+and obtain bounded additive errors at every sufficiently large matrix
+order, even over a fixed finite field.
 
 Write the powers as repeated letters and leave both commutators
 unreduced in Section~\ref{words}. The relator and $[w,t]$ give
@@ -791,37 +820,48 @@ First define a permutation $b$ by
  (1,u,j)\mapsto(0,u+1,-j),
 \]
 reducing the last two entries modulo $k$ and $3$. Its square increments
-$u$ and agrees with $a^3$ except at the six symbols with $u=k-1$.
-The two orders of applying $a,b$ always have different final residues
-$-j+1$ and $-j-1$. Each cycle of $b$ meets $h=0$ in one orbit of
+$u$. Each cycle of $b$ meets $h=0$ in one orbit of
 $b^2$, so there are three cycles. At $(0,0,j)$ use the old successor of
-$(0,0,j+1\bmod 3)$ instead, joining the cycles to one. The new
-$b$ is $sas^{-1}$ for some permutation $s$. Its square disagrees
-with $a^3$ on at most $12$ symbols, since a change on three inputs
-alters a square on at most six. The two orders of applying $a,b$
-now agree on at most six symbols. This bounds the fixed points of
-$[a,b]$ by six.
+$(0,0,j+1\bmod 3)$ instead. This joins the cycles into one, so now
+$b=sas^{-1}$ for some $s$.
 
-The construction of Theorem~\ref{reduction} therefore has facial
-defects at most $12$ and exceptional defect at least $m-6$.
-Proposition~\ref{labels} gives distance errors at most $48$ at scale
-$m$ before scalar restriction or doubling. The field extension can
-be fixed independently of $k$. Indeed \eqref{diagonal} needs just
-three nonzero entries. Each chosen minor in the common linear map
-has degree at most one in any single map entry, by multilinearity in
-its rows. Likewise in Lemma~\ref{proj} varying one entry of $H$
-changes the restricted form by a rank-one update at most, so each
-determinant has individual degrees at most one. The number of factors
-in either product depends only on the graph. A field larger than both
-counts and of size at least four suffices by successive root bounds.
+Put $i=kh+u$, $\delta_i=\mathbf1_{i=0}$ and write the new action as
+$(i,j)\mapsto(f(i),-j-\delta_i)$, where $f$ is the unchanged block
+permutation. If $a$ takes block index $i$ to $i'$ at this symbol,
+the residues for $ab,ba$ are $-j-1-\delta_{i'}$ and $-j+1-\delta_i$.
+Equality requires $i'=0$ and $i\ne0$, hence the starting symbol is
+$m-1$. There $ab$ and $ba$ end in blocks $k$ and $0$ respectively.
+Thus $w$ has no fixed symbol.
 
-After restriction and doubling we have orders $36ek$, where $e$ is the
-fixed extension degree, and bounded additive errors at scale one third
-of the order. To reach any sufficiently large $N$, take the largest such
-order below or equal to $N$ and pad by a common block. For even $N$
+Under $b^2a^{-3}$ the block index becomes $f^2(i)-1$ modulo $2k$ and the
+residue is $j+\delta_i-\delta_{f(i)}$. Since $f^2$ increments $u$
+modulo $k$ and $f^{-1}(0)=2k-1$, only symbols in blocks $0,k-1,2k-1$ can move.
+For $k>1$ block $0$ is invariant and the other two are interchanged.
+On each permutation cycle the fixed space has dimension one over
+every field. Thus the rank defect is at most $(3-1)+(6-1)=7$,
+and for $k=1$ it is at most $6-1$.
+
+By \eqref{diagonal} the exceptional defect is $m$, and the facial
+defects are at most $7$ by Section~\ref{words}.
+Proposition~\ref{labels} gives distance errors at most $28$ at scale
+$m$ before scalar restriction or doubling.
+
+One extension of degree $e=28$ suffices over any finite field,
+independently of $k$. Take $e=1$ over infinite fields.
+Indeed \eqref{diagonal} needs only three distinct nonzero scalars.
+Each minor of the common map on a fixed basis has degree at most one
+in each entry of the map by row multilinearity. The same holds for
+$\det(B^{\mathsf T}HB)$ in Lemma~\ref{proj}, since varying one entry
+of $H$ changes the restricted form by a matrix of rank at most one.
+The two products have at most $\sum_{j=0}^3\binom{944}{j}<2^{28}$ and
+$2183+1$ factors respectively, so successive root bounds apply.
+
+After restriction and doubling we have orders $36ek$ and additive
+errors at most $56e$ at scale $12ek$. For $N\ge36e$ take
+$k=\lfloor N/(36e)\rfloor$ and pad by a common block. For even $N$
 use a half-rank projection on the spare coordinates. Changing the scale
-to $N/3$ costs only a bounded additive error. Over $\R$ form the
-reflections after padding.
+to $N/3$ costs at most $N-36ek<36e$ in each distance, so the relative
+error is at most $276e/N$. Over $\R$ form the reflections after padding.
 
 Finally, let $\eta<1$ be the error in any order $N$ at scale $c$ and
 let $l$ be the rank on a fixed edge. Then $l$ is a positive integer
@@ -831,6 +871,12 @@ pair gives $3c(1-\eta)\le N$, whence $\eta\ge1/(2N+1)$.
 \end{proof}
 
 \section{An exposed face of the distance cone}\label{cone}
+
+Ganz \cite[Theorems~1.1 and 1.2]{universality} constructs an exposed face
+of a normalized linear rank cone and uses a finite penalty to extend
+certain supporting inequalities on the face to the whole cone.
+Here the linear rank cone itself occurs
+as a face of a distance cone, with a penalty given by triangle defects.
 
 For $n\ge1$ and a fixed field let $\mathcal L_n$ be the closed conic hull of the
 vectors $r(A)=\dim\sum_{i\in A}V_i$ on subsets of $[n]$, with
@@ -905,7 +951,7 @@ an extreme ray even of the ambient pseudometric cone.
 Here the graph is the input and matrix order is unbounded. The
 reduction concerns exact equality and the infimum of the errors.
 It gives no undecidability assertion for a prescribed positive tolerance.
-We make no claim of optimality for the constant $1/127$ or of
+We make no claim of optimality for the constant $1/65$ or of
 minimality for the $2183$-vertex example.
 
 \begin{thebibliography}{10}\small\raggedright
@@ -918,6 +964,10 @@ C. Padr\'o and T. Schwarcz.
 \href{https://arxiv.org/abs/2507.10709}{Interaction between
 skew-representability, tensor products, extension properties,
 and rank inequalities}. Full version, arXiv:2507.10709.
+\bibitem{cornulier} Y. Cornulier.
+\href{https://arxiv.org/abs/1305.0993}{Sofic profile and computability
+of Cremona groups}. Michigan Math. J. 62 (2013), 823--841.
+Numbering as in arXiv:1305.0993.
 \bibitem{dowling} T. A. Dowling.
 \href{https://doi.org/10.1016/S0095-8956(73)80007-3}{A class of
 geometric lattices based on finite groups}.
@@ -929,6 +979,12 @@ Hexagon 2612.10779v1 (2026).
 \bibitem{ganz} D. Ganz.
 \href{https://hexagonmath.org/2612.03102v1}{Multilinear characteristic sets
 of matroids}. Hexagon 2612.03102v1 (2026).
+\bibitem{universality} D. Ganz.
+\href{https://hexagonmath.org/2612.03089v1}{Universality and strict
+positivity in linear rank cones}. Hexagon 2612.03089v1 (2026).
+\bibitem{gr} L. Glebsky and L. M. Rivera.
+\href{https://doi.org/10.11650/twjm/1500405351}{Almost solutions of
+equations in permutations}. Taiwanese J. Math. 13 (2009), 493--500.
 \bibitem{kh} O. G. Kharlampovich.
 \href{https://doi.org/10.1070/IM1982v019n01ABEH001405}{A finitely
 presented solvable group with unsolvable word problem}.

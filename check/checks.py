@@ -59,15 +59,22 @@ def joins(p):
              for b in mats] for a in mats]
     images = [frozenset(((i*u[0]+j*v[0]) % p, (i*u[1]+j*v[1]) % p)
                         for i,j in vectors) for u,v in mats]
+    index = {x: i for i, x in enumerate(mats)}
+    transpose = [index[tuple(zip(*x))] for x in mats]
     dim = {1: 0, p: 1, p*p: 2}
     tight_positive = 0
     for i, k in product(range(len(mats)), repeat=2):
         span = {((a+c) % p, (b+d) % p) for a,b in images[i] for c,d in images[k]}
+        rows = {((a+c) % p, (b+d) % p)
+                for a,b in images[transpose[i]] for c,d in images[transpose[k]]}
         for j, image in enumerate(images):
             rho = dim[len(span)] + ranks[j] - 2*dim[len(span & image)]
             defects = (dist[i][j] + dist[j][k] - dist[i][k],
                        ranks[i] + dist[i][j] - ranks[j],
                        ranks[k] + dist[k][j] - ranks[j])
+            loss = ranks[j] - dim[len(span & image)]
+            dual_loss = ranks[j] - dim[len(rows & images[transpose[j]])]
+            assert loss + dual_loss <= defects[0]
             assert rho <= sum(defects)
             tight_positive += (rho > 0 and rho == sum(defects))
     return len(mats)**3, tight_positive
@@ -296,17 +303,17 @@ def obstruction():
         assert {B[j],B[k],C[i]} in lines
     assert {C[0],C[2]} in lines and C[1] not in {C[0],C[2]}
     # Error coefficients in units of the relative error.
-    line_to_pair = 1 + 1 + 2
-    point_to_line = 1 + 1 + 2
+    line_to_pair = (1 + 1 + 2) // 2
+    point_to_line = (1 + 1 + 2) // 2
     point_to_pair = point_to_line + line_to_pair
-    collinear = 3 * (1+1) + 2 * 2
+    collinear = 3 * point_to_line - 2  # maximum at the least line dimension
     independent = 3 + line_to_pair
     pair_intersection = 1 + 1 + 2
     image_loss = 1 + 3 * point_to_pair + 2 * pair_intersection
-    imposed = 2 * collinear + independent + 1
-    kernel = 3 + independent
-    assert (image_loss,imposed,kernel) == (33,28,10)
-    assert image_loss + 3 * imposed + kernel == 127
+    excess = 2 * collinear + independent
+    kernel = 3 * excess + independent
+    assert (image_loss, excess, kernel) == (21, 13, 44)
+    assert image_loss + kernel == 65
     # Audit the dimensional losses in the reverse construction separately.
     join = 3*3
     triple = 2*join+1
@@ -337,8 +344,21 @@ def permutations(k):
     assert sorted(orbit) == list(range(n)) and b[orbit[-1]] == 0
     failures = sum(b[b[i]] != (i+3) % n for i in range(n))
     fixed = sum(a[b[i]] == b[a[i]] for i in range(n))
-    assert failures <= 12 and fixed <= 6
-    return failures, fixed
+    assert failures <= 9 and fixed == 0
+    # Rank of a permutation minus identity is n minus its cycle count.
+    seen = set()
+    defect = n
+    for start in range(n):
+        if start in seen:
+            continue
+        defect -= 1
+        i = start
+        while i not in seen:
+            seen.add(i)
+            i = (b[b[i]] - 3) % n
+        assert i == start
+    assert defect <= 7
+    return failures, fixed, defect
 
 
 def main():
@@ -361,9 +381,9 @@ def main():
                 count += 1
         print(f"F_{p}: {count} two-distance assignments, 3 to 5 points.")
         triples, tight = joins(p)
-        print(f"F_{p}: {triples} matrix triples, {tight} positive equalities in join bound.")
+        print(f"F_{p}: {triples} matrix triples, {tight} positive equalities in join bound. Transpose bound passed.")
     obstruction()
-    print("22-vertex example: checked all 231 distances, the Desargues incidences and the 1/127 arithmetic.")
+    print("22-vertex example: checked all 231 distances, the Desargues incidences and the 1/65 arithmetic.")
     count,pairs = positive()
     print(f"Cyclic order-two quotient: {count} idempotent 6-by-6 matrices over F_{prime}.")
     print(f"Every one of the {pairs} rank differences equals twice the BFS distance.")
@@ -377,7 +397,7 @@ def main():
           f"{sum(map(len,adj))//2} graph edges.")
     print(f"All {distances(adj,m)} unordered distances agree with the formula.")
     vals = [permutations(k) for k in range(1,257)]
-    print("k = 1 to 256: maximal relator failures and word fixed points =",
+    print("k = 1 to 256: maximal relator failures, word fixed points and rank defect =",
           tuple(map(max,zip(*vals))))
 
 
